@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block titre %}Mon espace{% endblock %}
+{% block contenu %}
+
+<div class="glass page-header flex-between">
+    <div>
+        <h2>Bonjour, {{ candidat.prenom }}</h2>
+        <p class="muted">Matricule : <strong>{{ candidat.matricule }}</strong> &middot; {{ candidat.concours.nom }}</p>
+    </div>
+    {% if resultats_visibles and resultat.admis %}
+        <a href="{% url 'concours:mon_attestation' %}" class="btn btn-gold">{% icon 'certificate' 'icon icon-inline' %}Télécharger mon attestation</a>
+    {% endif %}
+</div>
+
+<div class="card-grid grid-3 mb-2">
+    <div class="glass stat-card">
+        <div class="stat-value">{{ candidat.region }}</div>
+        <div class="stat-label">{{ candidat.get_region_display }}</div>
+    </div>
+    <div class="glass stat-card">
+        <div class="stat-value">{{ notes|length }}</div>
+        <div class="stat-label">Notes saisies</div>
+    </div>
+    <div class="glass stat-card">
+        {% if resultats_visibles %}
+            <div class="stat-value">{{ resultat.moyenne_generale }}/20</div>
+            <div class="stat-label">Moyenne générale</div>
+        {% else %}
+            <div class="stat-value">—</div>
+            <div class="stat-label">Résultats non publiés</div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="glass card mb-2">
+    <h3>{% icon 'map-pin' 'icon icon-inline' %}Convocation à l'épreuve</h3>
+    <div class="divider"></div>
+    <div class="card-grid grid-3">
+        <p>{% icon 'calendar' 'icon icon-inline' %}<strong>Date :</strong> {% if candidat.concours.date_epreuve %}{{ candidat.concours.date_epreuve|date:"d/m/Y" }}{% else %}À confirmer{% endif %}</p>
+        <p>{% icon 'clock' 'icon icon-inline' %}<strong>Heure :</strong> {% if candidat.concours.heure_epreuve %}{{ candidat.concours.heure_epreuve|time:"H\hi" }}{% else %}À confirmer{% endif %}</p>
+        <p style="margin-bottom:0;">{% icon 'map-pin' 'icon icon-inline' %}<strong>Lieu :</strong> {{ candidat.concours.lieu_epreuve|default:"À confirmer" }}</p>
+    </div>
+</div>
+
+<div class="glass card mb-2">
+    <h3>Mes informations</h3>
+    <div class="divider"></div>
+    <p><strong>Nom complet :</strong> {{ candidat.nom_complet }}</p>
+    <p><strong>Date de naissance :</strong> {{ candidat.date_naissance|date:"d/m/Y" }} à {{ candidat.lieu_naissance }}</p>
+    <p><strong>Téléphone :</strong> {{ candidat.telephone }}</p>
+    <p><strong>Diplôme obtenu :</strong> {{ candidat.get_diplome_obtenu_display }}</p>
+    <p style="margin-bottom:0;"><strong>Date d'inscription :</strong> {{ candidat.date_inscription|date:"d/m/Y H:i" }}</p>
+</div>
+
+<div class="glass card">
+    <h3>Résultats</h3>
+    <div class="divider"></div>
+    {% if resultats_visibles %}
+        <div class="table-wrap">
+            <table class="glass-table">
+                <thead><tr><th>Épreuve</th><th>Coefficient</th><th>Note / 20</th></tr></thead>
+                <tbody>
+                {% for note in notes %}
+                    <tr>
+                        <td>{{ note.epreuve.nom }}</td>
+                        <td>{{ note.epreuve.coefficient }}</td>
+                        <td>{{ note.valeur }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="flex-between mt-2">
+            <span class="badge {% if resultat.admis %}badge-success{% else %}badge-danger{% endif %}">
+                {% if resultat.admis %}{% icon 'check-circle' 'icon-sm' %} Admis(e){% else %}{% icon 'x-circle' 'icon-sm' %} Non admis(e){% endif %}
+            </span>
+            <span class="badge badge-warning">Mention : {{ resultat.mention }}</span>
+            <span class="badge badge-neutral">Rang national : {{ resultat.rang }}e</span>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">{% icon 'lock' 'icon-xl' %}</div>
+            <p>Vos résultats seront disponibles ici dès leur publication officielle.</p>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

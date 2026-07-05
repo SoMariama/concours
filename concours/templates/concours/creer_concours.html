@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block titre %}{% if modification_en_cours %}Modifier{% else %}Nouveau{% endif %} concours{% endblock %}
+{% block contenu %}
+
+<div class="glass page-header">
+    <a href="{% url 'concours:tableau_bord_admin' %}" class="btn-back">{% icon 'arrow-left' 'icon' %}Retour</a>
+    <h2 class="mt-1">
+        {% if modification_en_cours %}
+            {% icon 'pencil' 'icon icon-lg icon-inline' %}Modifier le concours
+        {% else %}
+            {% icon 'plus' 'icon icon-lg icon-inline' %}Créer un nouveau concours
+        {% endif %}
+    </h2>
+</div>
+
+<div class="glass form-card wide">
+    <form method="post">
+        {% csrf_token %}
+        {% if modification_en_cours %}
+            <input type="hidden" name="concours_id" value="{{ modification_en_cours.id }}">
+        {% endif %}
+
+        <h4 class="muted">Informations générales</h4>
+        <div class="form-grid">
+            <div class="form-group full">
+                <label>Nom du concours</label>
+                {{ form.nom }}
+                {{ form.nom.errors }}
+            </div>
+            <div class="form-group">
+                <label>Session</label>
+                {{ form.session }}
+                {{ form.session.errors }}
+            </div>
+            <div class="form-group">
+                <label>Institution organisatrice</label>
+                {{ form.institution }}
+                {{ form.institution.errors }}
+            </div>
+            <div class="form-group full">
+                <label>Description</label>
+                {{ form.description }}
+                {{ form.description.errors }}
+            </div>
+            <div class="form-group">
+                <label>Niveau requis</label>
+                {{ form.niveau_requis }}
+                {{ form.niveau_requis.errors }}
+            </div>
+            <div class="form-group">
+                <label>Statut</label>
+                {{ form.statut }}
+                {{ form.statut.errors }}
+            </div>
+        </div>
+
+        <div class="divider"></div>
+        <h4 class="muted">Inscriptions</h4>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Début des inscriptions</label>
+                {{ form.date_debut_inscription }}
+                {{ form.date_debut_inscription.errors }}
+            </div>
+            <div class="form-group">
+                <label>Fin des inscriptions</label>
+                {{ form.date_fin_inscription }}
+                {{ form.date_fin_inscription.errors }}
+            </div>
+            <div class="form-group">
+                <label>Places disponibles</label>
+                {{ form.places_disponibles }}
+                {{ form.places_disponibles.errors }}
+            </div>
+            <div class="form-group">
+                <label>Seuil d'admission (/20)</label>
+                {{ form.seuil_admission }}
+                {{ form.seuil_admission.errors }}
+            </div>
+        </div>
+
+        <div class="divider"></div>
+        <h4 class="muted">Épreuve</h4>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Date de l'épreuve</label>
+                {{ form.date_epreuve }}
+                {{ form.date_epreuve.errors }}
+            </div>
+            <div class="form-group">
+                <label>Heure de convocation</label>
+                {{ form.heure_epreuve }}
+                {{ form.heure_epreuve.errors }}
+            </div>
+            <div class="form-group full">
+                <label>Lieu de composition</label>
+                {{ form.lieu_epreuve }}
+                {{ form.lieu_epreuve.errors }}
+            </div>
+            <div class="form-group">
+                <label>Date de publication des résultats</label>
+                {{ form.date_publication_resultats }}
+                {{ form.date_publication_resultats.errors }}
+            </div>
+        </div>
+
+        {% if form.non_field_errors %}
+            <ul class="errorlist">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+        {% endif %}
+
+        <button type="submit" class="btn btn-primary btn-block mt-2">
+            {% if modification_en_cours %}Enregistrer les modifications{% else %}Créer le concours{% endif %}
+        </button>
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block titre %}{{ candidat.nom_complet }}{% endblock %}
+{% block contenu %}
+
+<div class="glass page-header flex-between">
+    <div>
+        <a href="{% url 'concours:liste_candidats' %}" class="btn-back">{% icon 'arrow-left' 'icon' %}Retour</a>
+        <h2 class="mt-1">{{ candidat.nom_complet }}</h2>
+        <p class="muted">Matricule : <strong>{{ candidat.matricule }}</strong> &middot; {{ candidat.concours.nom }}</p>
+    </div>
+    <div style="display:flex; gap:10px;">
+        <a href="{% url 'concours:saisie_notes' candidat.id %}" class="btn btn-primary">{% icon 'pencil' 'icon icon-inline' %}Saisir les notes</a>
+        {% if candidat.resultat %}
+            <a href="{% url 'concours:attestation_candidat_pdf' candidat.id %}" class="btn btn-gold">{% icon 'certificate' 'icon icon-inline' %}Attestation PDF</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card-grid grid-2 mb-2">
+    <div class="glass card">
+        <h3>Informations personnelles</h3>
+        <div class="divider"></div>
+        <p><strong>Sexe :</strong> {{ candidat.get_sexe_display }}</p>
+        <p><strong>Date de naissance :</strong> {{ candidat.date_naissance|date:"d/m/Y" }}</p>
+        <p><strong>Lieu de naissance :</strong> {{ candidat.lieu_naissance }}</p>
+        <p><strong>Région :</strong> {{ candidat.get_region_display }}</p>
+        <p><strong>Diplôme obtenu :</strong> {{ candidat.get_diplome_obtenu_display }}</p>
+        <p><strong>Téléphone :</strong> {{ candidat.telephone }}</p>
+        <p style="margin-bottom:0;"><strong>E-mail :</strong> {{ candidat.user.email }}</p>
+    </div>
+    <div class="glass card">
+        <h3>Résultat</h3>
+        <div class="divider"></div>
+        {% if candidat.resultat %}
+            <p><strong>Moyenne générale :</strong> {{ candidat.resultat.moyenne_generale }} / 20</p>
+            <p><strong>Mention :</strong> {{ candidat.resultat.mention }}</p>
+            <p><strong>Rang national :</strong> {{ candidat.resultat.rang }}e</p>
+            <p style="margin-bottom:0;">
+                <strong>Admission :</strong>
+                {% if candidat.resultat.admis %}
+                    <span class="badge badge-success">Admis(e)</span>
+                {% else %}
+                    <span class="badge badge-danger">Non admis(e)</span>
+                {% endif %}
+            </p>
+        {% else %}
+            <p class="muted" style="margin-bottom:0;">Le classement n'a pas encore été calculé pour ce candidat.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="glass card">
+    <h3>Notes par épreuve</h3>
+    <div class="divider"></div>
+    <div class="table-wrap">
+        <table class="glass-table">
+            <thead><tr><th>Épreuve</th><th>Coefficient</th><th>Note / 20</th></tr></thead>
+            <tbody>
+            {% for note in notes %}
+                <tr>
+                    <td>{{ note.epreuve.nom }}</td>
+                    <td>{{ note.epreuve.coefficient }}</td>
+                    <td>{{ note.valeur }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="3" class="muted text-center">Aucune note saisie pour ce candidat.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

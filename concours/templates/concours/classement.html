@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block titre %}Classement{% endblock %}
+{% block contenu %}
+
+<div class="glass page-header flex-between">
+    <div>
+        <a href="{% url 'concours:tableau_bord_admin' %}" class="btn-back">{% icon 'arrow-left' 'icon' %}Retour</a>
+        <h2 class="mt-1">Classement national</h2>
+        <p class="muted">{{ concours.nom }} &middot; {{ concours.session }} &middot; seuil d'admission : {{ concours.seuil_admission }}/20</p>
+    </div>
+    <div style="display:flex; gap:10px;">
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">{% icon 'refresh' 'icon icon-inline' %}Recalculer le classement</button>
+        </form>
+        <form method="post" action="{% url 'concours:publier_resultats' concours.id %}">
+            {% csrf_token %}
+            {% if concours.resultats_publies %}
+                <button type="submit" class="btn btn-danger">{% icon 'lock' 'icon icon-inline' %}Dépublier les résultats</button>
+            {% else %}
+                <button type="submit" class="btn btn-gold">{% icon 'send' 'icon icon-inline' %}Publier les résultats</button>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="glass card">
+    <div class="table-wrap">
+        <table class="glass-table">
+            <thead>
+                <tr><th>Rang</th><th>Matricule</th><th>Candidat</th><th>Moyenne</th><th>Mention</th><th>Admission</th><th></th></tr>
+            </thead>
+            <tbody>
+            {% for resultat in resultats %}
+                <tr>
+                    <td>
+                        <span class="rank-pill {% if resultat.rang == 1 %}rank-1{% elif resultat.rang == 2 %}rank-2{% elif resultat.rang == 3 %}rank-3{% endif %}">
+                            {{ resultat.rang }}
+                        </span>
+                    </td>
+                    <td>{{ resultat.candidat.matricule }}</td>
+                    <td>{{ resultat.candidat.nom_complet }}</td>
+                    <td>{{ resultat.moyenne_generale }} / 20</td>
+                    <td>{{ resultat.mention }}</td>
+                    <td>
+                        {% if resultat.admis %}
+                            <span class="badge badge-success">Admis(e)</span>
+                        {% else %}
+                            <span class="badge badge-danger">Non admis(e)</span>
+                        {% endif %}
+                    </td>
+                    <td><a href="{% url 'concours:attestation_candidat_pdf' resultat.candidat.id %}" class="link-inline">PDF</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7" class="muted text-center">Aucun classement calculé pour l'instant. Cliquez sur « Recalculer ».</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

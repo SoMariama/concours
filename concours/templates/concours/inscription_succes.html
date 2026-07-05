@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block titre %}Inscription réussie{% endblock %}
+{% block contenu %}
+
+<div class="glass form-card text-center">
+    <div class="empty-icon">{% icon 'check-circle' 'icon-xl' %}</div>
+    <h2>Inscription confirmée !</h2>
+    <p class="muted">Votre dossier a bien été enregistré pour le concours <strong>{{ candidat.concours.nom }}</strong>.</p>
+
+    <div class="glass" style="padding:20px; margin-top:20px; text-align:left;">
+        <p><strong>Nom complet :</strong> {{ candidat.nom_complet }}</p>
+        <p><strong>Matricule :</strong> {{ candidat.matricule }}</p>
+        <p>{% icon 'calendar' 'icon icon-inline' %}<strong>Date de l'épreuve :</strong> {% if candidat.concours.date_epreuve %}{{ candidat.concours.date_epreuve|date:"d/m/Y" }}{% else %}À confirmer{% endif %}</p>
+        <p>{% icon 'clock' 'icon icon-inline' %}<strong>Heure de convocation :</strong> {% if candidat.concours.heure_epreuve %}{{ candidat.concours.heure_epreuve|time:"H\hi" }}{% else %}À confirmer{% endif %}</p>
+        <p>{% icon 'map-pin' 'icon icon-inline' %}<strong>Lieu de composition :</strong> {{ candidat.concours.lieu_epreuve|default:"À confirmer" }}</p>
+        <p class="muted" style="margin-bottom:0;">Conservez précieusement ce matricule : il vous permettra de vérifier vos résultats. Un e-mail de confirmation vous a été envoyé.</p>
+    </div>
+
+    <a href="{% url 'concours:tableau_bord_candidat' %}" class="btn btn-primary btn-block mt-2">Accéder à mon espace</a>
+</div>
+
+{% endblock %}

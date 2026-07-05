@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block titre %}Administration{% endblock %}
+{% block contenu %}
+
+<div class="glass page-header flex-between">
+    <div>
+        <h2>Tableau de bord administrateur</h2>
+        <p class="muted">Vue d'ensemble de la gestion des concours</p>
+    </div>
+    <a href="{% url 'concours:creer_concours' %}" class="btn btn-primary">{% icon 'plus' 'icon icon-inline' %}Nouveau concours</a>
+</div>
+
+<div class="card-grid grid-4 mb-2">
+    <div class="glass stat-card">
+        <div class="stat-value">{{ total_candidats }}</div>
+        <div class="stat-label">Candidats inscrits</div>
+    </div>
+    <div class="glass stat-card">
+        <div class="stat-value">{{ total_admis }}</div>
+        <div class="stat-label">Candidats admis</div>
+    </div>
+    <div class="glass stat-card">
+        <div class="stat-value">{{ total_concours_ouverts }}</div>
+        <div class="stat-label">Concours ouverts</div>
+    </div>
+    <div class="glass stat-card">
+        <div class="stat-value">{{ concours_liste|length }}</div>
+        <div class="stat-label">Concours au total</div>
+    </div>
+</div>
+
+<div class="glass card mb-2">
+    <div class="flex-between">
+        <h3>Concours</h3>
+        <a href="{% url 'concours:liste_candidats' %}" class="btn btn-ghost btn-sm">Voir tous les candidats</a>
+    </div>
+    <div class="divider"></div>
+    <div class="table-wrap">
+        <table class="glass-table">
+            <thead>
+                <tr><th>Concours</th><th>Statut</th><th>Candidats</th><th>Résultats</th><th></th></tr>
+            </thead>
+            <tbody>
+            {% for concours in concours_liste %}
+                <tr>
+                    <td>{{ concours.nom }}<br><span class="muted">{{ concours.session }}</span></td>
+                    <td><span class="badge badge-neutral">{{ concours.get_statut_display }}</span></td>
+                    <td>{{ concours.nombre_candidats }}</td>
+                    <td>
+                        {% if concours.resultats_publies %}
+                            <span class="badge badge-success">Publiés</span>
+                        {% else %}
+                            <span class="badge badge-warning">Non publiés</span>
+                        {% endif %}
+                    </td>
+                    <td style="display:flex; gap:8px;">
+                        <a href="{% url 'concours:creer_concours' %}?modifier={{ concours.id }}" class="btn btn-ghost btn-sm">Modifier</a>
+                        <a href="{% url 'concours:gestion_epreuves' concours.id %}" class="btn btn-ghost btn-sm">Épreuves</a>
+                        <a href="{% url 'concours:classement' concours.id %}" class="btn btn-primary btn-sm">Classement</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="muted text-center">Aucun concours créé.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="glass card">
+    <h3>Dernières inscriptions</h3>
+    <div class="divider"></div>
+    <div class="table-wrap">
+        <table class="glass-table">
+            <thead><tr><th>Matricule</th><th>Candidat</th><th>Concours</th><th>Date</th><th></th></tr></thead>
+            <tbody>
+            {% for candidat in derniers_candidats %}
+                <tr>
+                    <td>{{ candidat.matricule }}</td>
+                    <td>{{ candidat.nom_complet }}</td>
+                    <td>{{ candidat.concours.nom }}</td>
+                    <td>{{ candidat.date_inscription|date:"d/m/Y H:i" }}</td>
+                    <td><a href="{% url 'concours:detail_candidat' candidat.id %}" class="link-inline">Voir le dossier</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="muted text-center">Aucune inscription pour le moment.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

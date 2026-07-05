@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block titre %}Vérifier un résultat{% endblock %}
+{% block contenu %}
+
+<a href="{% url 'concours:accueil' %}" class="btn-back">{% icon 'arrow-left' 'icon' %}Retour à l'accueil</a>
+
+<div class="glass form-card">
+    <div class="form-title">
+        <h2>{% icon 'search' 'icon icon-lg icon-inline' %}Consultation sécurisée des résultats</h2>
+        <p>Entrez votre matricule et votre date de naissance</p>
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>Matricule</label>
+            {{ form.matricule }}
+            {{ form.matricule.errors }}
+        </div>
+        <div class="form-group">
+            <label>Date de naissance</label>
+            {{ form.date_naissance }}
+            {{ form.date_naissance.errors }}
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-1">Vérifier</button>
+    </form>
+</div>
+
+{% if recherche_effectuee and resultat %}
+<div class="glass form-card text-center">
+    <div class="empty-icon">{% if resultat.admis %}{% icon 'check-circle' 'icon-xl' %}{% else %}{% icon 'document' 'icon-xl' %}{% endif %}</div>
+    <h3>{{ candidat.nom_complet }}</h3>
+    <p class="muted">{{ candidat.concours.nom }} &middot; {{ candidat.matricule }}</p>
+
+    <div class="glass" style="padding:20px; margin-top:16px;">
+        <p><strong>Moyenne générale :</strong> {{ resultat.moyenne_generale }} / 20</p>
+        <p><strong>Mention :</strong> {{ resultat.mention }}</p>
+        <p><strong>Rang national :</strong> {{ resultat.rang }}e</p>
+        <p style="margin-bottom:0;">
+            {% if resultat.admis %}
+                <span class="badge badge-success">{% icon 'check-circle' 'icon-sm' %} Admis(e)</span>
+            {% else %}
+                <span class="badge badge-danger">{% icon 'x-circle' 'icon-sm' %} Non admis(e)</span>
+            {% endif %}
+        </p>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

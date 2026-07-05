@@ -1,0 +1,67 @@
+{% load static %}
+{% load icons %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block titre %}Concours National{% endblock %} · Système de Gestion de Concours</title>
+<link rel="icon" type="image/svg+xml" href="{% static 'concours/img/favicon.svg' %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'concours/css/style.css' %}">
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<header class="navbar glass">
+    <div class="navbar-inner">
+        <a href="{% url 'concours:accueil' %}" class="brand">
+            <span class="brand-badge">{% icon 'graduation' 'icon-badge' %}</span>
+            <span class="brand-text">
+                <strong>Concours National</strong>
+                <small>Résultats Officiels</small>
+            </span>
+        </a>
+        <nav class="nav-links">
+            <a href="{% url 'concours:accueil' %}">Accueil</a>
+            <a href="{% url 'concours:verifier_resultat' %}">Vérifier un résultat</a>
+            {% if user.is_authenticated %}
+                {% if user.is_staff %}
+                    <a href="{% url 'concours:tableau_bord_admin' %}">Administration</a>
+                    <a href="{% url 'concours:liste_candidats' %}">Candidats</a>
+                {% else %}
+                    <a href="{% url 'concours:tableau_bord_candidat' %}">Mon espace</a>
+                {% endif %}
+                <form method="post" action="{% url 'concours:logout' %}" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-ghost btn-sm">Déconnexion</button>
+                </form>
+            {% else %}
+                <a href="{% url 'concours:login' %}" class="btn btn-ghost btn-sm">Connexion</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<main class="page-container">
+    {% if messages %}
+        <div class="messages-wrap">
+            {% for message in messages %}
+                <div class="alert glass alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% block contenu %}{% endblock %}
+</main>
+
+<footer class="footer">
+    <p>Système de Gestion de Concours et Résultats Officiels &middot; Projet académique CAT L2 &middot; Session {% now "Y" %}</p>
+</footer>
+
+</body>
+</html>

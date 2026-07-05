@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block titre %}Inscription{% endblock %}
+{% block contenu %}
+
+<a href="{% url 'concours:accueil' %}" class="btn-back">{% icon 'arrow-left' 'icon' %}Retour à l'accueil</a>
+
+<div class="glass form-card wide" style="margin-bottom:20px;">
+    <div class="form-title" style="margin-bottom:10px;">
+        <h2>{% icon 'info' 'icon icon-lg icon-inline' %}Informations sur l'épreuve</h2>
+    </div>
+    <div class="card-grid grid-2">
+        <p>{% icon 'calendar' 'icon icon-inline' %}<strong>Date :</strong> {% if concours.date_epreuve %}{{ concours.date_epreuve|date:"d/m/Y" }}{% else %}À confirmer{% endif %}</p>
+        <p>{% icon 'clock' 'icon icon-inline' %}<strong>Heure :</strong> {% if concours.heure_epreuve %}{{ concours.heure_epreuve|time:"H\hi" }}{% else %}À confirmer{% endif %}</p>
+        <p>{% icon 'map-pin' 'icon icon-inline' %}<strong>Lieu :</strong> {{ concours.lieu_epreuve|default:"À confirmer" }}</p>
+        <p>{% icon 'graduation' 'icon icon-inline' %}<strong>Niveau requis :</strong> {{ concours.niveau_requis|default:"Non précisé" }}</p>
+    </div>
+</div>
+
+<div class="glass form-card wide">
+    <div class="form-title">
+        <h2>{% icon 'document' 'icon icon-lg icon-inline' %}Inscription au concours</h2>
+        <p>{{ concours.nom }} &middot; {{ concours.session }}</p>
+    </div>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <h4 class="muted">Identifiants de connexion</h4>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Nom d'utilisateur</label>
+                {{ form.username }}
+                {{ form.username.errors }}
+            </div>
+            <div class="form-group">
+                <label>Adresse e-mail</label>
+                {{ form.email }}
+                {{ form.email.errors }}
+            </div>
+            <div class="form-group">
+                <label>Mot de passe</label>
+                {{ form.password1 }}
+                {{ form.password1.errors }}
+            </div>
+            <div class="form-group">
+                <label>Confirmer le mot de passe</label>
+                {{ form.password2 }}
+                {{ form.password2.errors }}
+            </div>
+        </div>
+
+        <div class="divider"></div>
+        <h4 class="muted">Informations personnelles</h4>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Nom</label>
+                {{ form.nom }}
+                {{ form.nom.errors }}
+            </div>
+            <div class="form-group">
+                <label>Prénom</label>
+                {{ form.prenom }}
+                {{ form.prenom.errors }}
+            </div>
+            <div class="form-group">
+                <label>Date de naissance</label>
+                {{ form.date_naissance }}
+                {{ form.date_naissance.errors }}
+            </div>
+            <div class="form-group">
+                <label>Lieu de naissance</label>
+                {{ form.lieu_naissance }}
+                {{ form.lieu_naissance.errors }}
+            </div>
+            <div class="form-group">
+                <label>Sexe</label>
+                {{ form.sexe }}
+                {{ form.sexe.errors }}
+            </div>
+            <div class="form-group">
+                <label>Téléphone</label>
+                {{ form.telephone }}
+                {{ form.telephone.errors }}
+            </div>
+            <div class="form-group">
+                <label>Région</label>
+                {{ form.region }}
+                {{ form.region.errors }}
+            </div>
+            <div class="form-group">
+                <label>Diplôme obtenu</label>
+                {{ form.diplome_obtenu }}
+                {{ form.diplome_obtenu.errors }}
+            </div>
+            <div class="form-group">
+                <label>Photo (optionnel)</label>
+                {{ form.photo }}
+                {{ form.photo.errors }}
+            </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="form-group full" style="display:flex; align-items:flex-start; gap:10px;">
+            {{ form.confirmation_niveau }}
+            <label for="{{ form.confirmation_niveau.id_for_label }}" style="margin:0;">
+                {{ form.confirmation_niveau.label }}
+            </label>
+        </div>
+        {{ form.confirmation_niveau.errors }}
+
+        {% if form.non_field_errors %}
+            <ul class="errorlist">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+        {% endif %}
+
+        <button type="submit" class="btn btn-primary btn-block mt-2">Valider mon inscription</button>
+    </form>
+</div>
+
+{% endblock %}

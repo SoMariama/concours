@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block titre %}Saisie des notes{% endblock %}
+{% block contenu %}
+
+<div class="glass page-header">
+    <a href="{% url 'concours:detail_candidat' candidat.id %}" class="btn-back">{% icon 'arrow-left' 'icon' %}Retour</a>
+    <h2 class="mt-1">Saisie des notes</h2>
+    <p class="muted">{{ candidat.nom_complet }} &middot; {{ candidat.matricule }} &middot; {{ candidat.concours.nom }}</p>
+</div>
+
+<div class="glass form-card wide">
+    <form method="post">
+        {% csrf_token %}
+        <div class="table-wrap">
+            <table class="glass-table">
+                <thead><tr><th>Épreuve</th><th>Coefficient</th><th>Note / 20</th></tr></thead>
+                <tbody>
+                {% for epreuve, form in formulaires %}
+                    <tr>
+                        <td>{{ epreuve.nom }}</td>
+                        <td>{{ epreuve.coefficient }}</td>
+                        <td style="max-width:140px;">
+                            {{ form.valeur }}
+                            {{ form.valeur.errors }}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-2">Enregistrer les notes</button>
+    </form>
+</div>
+
+{% endblock %}

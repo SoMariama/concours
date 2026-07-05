@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block titre %}Accueil{% endblock %}
+{% block contenu %}
+
+<section class="hero glass">
+    <span class="eyebrow">Plateforme officielle</span>
+    <h1>Système de Gestion de Concours<br>et Résultats Officiels</h1>
+    <p>
+        Inscrivez-vous en ligne, suivez vos épreuves et consultez vos résultats en toute sécurité.
+        Une solution complète pour l'organisation de concours nationaux, du dépôt de candidature
+        jusqu'à la délivrance de l'attestation d'admission.
+    </p>
+    <div class="hero-actions">
+        {% if concours_vedette %}
+            <a href="{% url 'concours:inscription' concours_vedette.id %}" class="btn btn-primary">S'inscrire au concours</a>
+        {% endif %}
+        <a href="{% url 'concours:verifier_resultat' %}" class="btn btn-ghost">Vérifier mon résultat</a>
+    </div>
+</section>
+
+<div class="card-grid grid-4 mb-2">
+    <div class="glass stat-card">
+        <div class="stat-value">{{ concours_liste|length }}</div>
+        <div class="stat-label">Concours référencés</div>
+    </div>
+    <div class="glass stat-card">
+        <div class="stat-value">20</div>
+        <div class="stat-label">Points / note maximale</div>
+    </div>
+    <div class="glass stat-card">
+        <div class="stat-value">100%</div>
+        <div class="stat-label">Consultation sécurisée</div>
+    </div>
+    <div class="glass stat-card">
+        <div class="stat-value">PDF</div>
+        <div class="stat-label">Attestations officielles</div>
+    </div>
+</div>
+
+<div class="section-title glass">
+    <h2>Concours disponibles</h2>
+    <p>Sessions ouvertes ou récemment organisées</p>
+</div>
+
+<div class="card-grid grid-3 mb-2">
+    {% for concours in concours_liste %}
+        <div class="glass feature-card">
+            <div class="flex-between">
+                <h3>{{ concours.nom }}</h3>
+                {% if concours.inscriptions_ouvertes %}
+                    <span class="badge badge-success">Ouvert</span>
+                {% else %}
+                    <span class="badge badge-neutral">{{ concours.get_statut_display }}</span>
+                {% endif %}
+            </div>
+            <p>{{ concours.session }} &middot; {{ concours.nombre_candidats }} candidat(s) inscrit(s)</p>
+            <p class="muted">Clôture des inscriptions : {{ concours.date_fin_inscription|date:"d/m/Y" }}</p>
+            {% if concours.niveau_requis %}
+                <p class="muted">{% icon 'graduation' 'icon icon-inline' %}Niveau requis : {{ concours.niveau_requis }}</p>
+            {% endif %}
+            {% if concours.date_epreuve %}
+                <p class="muted">{% icon 'calendar' 'icon icon-inline' %}Épreuve le {{ concours.date_epreuve|date:"d/m/Y" }}{% if concours.heure_epreuve %} à {{ concours.heure_epreuve|time:"H\hi" }}{% endif %}{% if concours.lieu_epreuve %} — {{ concours.lieu_epreuve }}{% endif %}</p>
+            {% endif %}
+            {% if concours.inscriptions_ouvertes %}
+                <a href="{% url 'concours:inscription' concours.id %}" class="btn btn-primary btn-sm mt-1">S'inscrire</a>
+            {% endif %}
+        </div>
+    {% empty %}
+        <div class="glass empty-state" style="grid-column: 1/-1;">
+            <div class="empty-icon">{% icon 'inbox' 'icon-xl' %}</div>
+            <p>Aucun concours n'est disponible pour le moment.</p>
+        </div>
+    {% endfor %}
+</div>
+
+<div class="section-title glass">
+    <h2>Fonctionnalités principales</h2>
+    <p>Une solution complète, de bout en bout</p>
+</div>
+
+<div class="card-grid grid-3">
+    <div class="glass feature-card">
+        <div class="feature-icon">{% icon 'document' 'icon-lg' %}</div>
+        <h3>Inscription en ligne</h3>
+        <p>Les candidats créent leur dossier et s'inscrivent directement depuis la plateforme.</p>
+    </div>
+    <div class="glass feature-card">
+        <div class="feature-icon">{% icon 'users' 'icon-lg' %}</div>
+        <h3>Gestion des candidats</h3>
+        <p>Recherche, filtrage par région et suivi centralisé de tous les dossiers de candidature.</p>
+    </div>
+    <div class="glass feature-card">
+        <div class="feature-icon">{% icon 'pencil' 'icon-lg' %}</div>
+        <h3>Saisie des notes</h3>
+        <p>Interface dédiée pour la saisie des notes par épreuve, avec coefficients personnalisés.</p>
+    </div>
+    <div class="glass feature-card">
+        <div class="feature-icon">{% icon 'chart' 'icon-lg' %}</div>
+        <h3>Calcul automatique des moyennes</h3>
+        <p>La moyenne générale est calculée automatiquement selon les coefficients des épreuves.</p>
+    </div>
+    <div class="glass feature-card">
+        <div class="feature-icon">{% icon 'trophy' 'icon-lg' %}</div>
+        <h3>Classement national</h3>
+        <p>Classement automatique de tous les candidats selon leur moyenne générale.</p>
+    </div>
+    <div class="glass feature-card">
+        <div class="feature-icon">{% icon 'lock' 'icon-lg' %}</div>
+        <h3>Publication sécurisée</h3>
+        <p>Les résultats ne sont consultables qu'après publication, via matricule et date de naissance.</p>
+    </div>
+    <div class="glass feature-card">
+        <div class="feature-icon">{% icon 'certificate' 'icon-lg' %}</div>
+        <h3>Attestations PDF</h3>
+        <p>Génération automatique d'attestations d'admission officielles, prêtes à télécharger.</p>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load icons %}
+{% block titre %}Épreuves — {{ concours.nom }}{% endblock %}
+{% block contenu %}
+
+<div class="glass page-header flex-between">
+    <div>
+        <a href="{% url 'concours:tableau_bord_admin' %}" class="btn-back">{% icon 'arrow-left' 'icon' %}Retour</a>
+        <h2 class="mt-1">Gestion des épreuves</h2>
+        <p class="muted">{{ concours.nom }} &middot; {{ concours.session }}</p>
+    </div>
+    <a href="{% url 'concours:classement' concours.id %}" class="btn btn-ghost btn-sm">Voir le classement</a>
+</div>
+
+<div class="card-grid grid-2">
+    <div class="glass form-card" style="margin:0;">
+        <div class="form-title">
+            <h2>{% if modification_en_cours %}{% icon 'pencil' 'icon icon-lg icon-inline' %}Modifier l'épreuve{% else %}{% icon 'plus' 'icon icon-lg icon-inline' %}Ajouter une épreuve{% endif %}</h2>
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            {% if modification_en_cours %}
+                <input type="hidden" name="epreuve_id" value="{{ modification_en_cours.id }}">
+            {% endif %}
+            <div class="form-group">
+                <label>Nom de l'épreuve</label>
+                {{ form.nom }}
+                {{ form.nom.errors }}
+            </div>
+            <div class="form-group">
+                <label>Coefficient</label>
+                {{ form.coefficient }}
+                {{ form.coefficient.errors }}
+            </div>
+            <div class="form-group">
+                <label>Note maximale</label>
+                {{ form.note_max }}
+                {{ form.note_max.errors }}
+            </div>
+            <div class="form-group">
+                <label>Ordre d'affichage</label>
+                {{ form.ordre }}
+                {{ form.ordre.errors }}
+            </div>
+            <button type="submit" class="btn btn-primary btn-block mt-1">
+                {% if modification_en_cours %}Enregistrer les modifications{% else %}Ajouter l'épreuve{% endif %}
+            </button>
+            {% if modification_en_cours %}
+                <a href="{% url 'concours:gestion_epreuves' concours.id %}" class="btn btn-ghost btn-block mt-1">Annuler</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="glass card">
+        <h3>Épreuves du concours</h3>
+        <div class="divider"></div>
+        <div class="table-wrap">
+            <table class="glass-table">
+                <thead><tr><th>Nom</th><th>Coef.</th><th>Note max</th><th></th></tr></thead>
+                <tbody>
+                {% for epreuve in epreuves %}
+                    <tr>
+                        <td>{{ epreuve.nom }}</td>
+                        <td>{{ epreuve.coefficient }}</td>
+                        <td>{{ epreuve.note_max }}</td>
+                        <td style="display:flex; gap:8px;">
+                            <a href="{% url 'concours:gestion_epreuves' concours.id %}?modifier={{ epreuve.id }}" class="link-inline">Modifier</a>
+                            <form method="post" action="{% url 'concours:supprimer_epreuve' concours.id epreuve.id %}"
+                                  onsubmit="return confirm('Supprimer cette épreuve ainsi que les notes associées ?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm" style="padding:4px 10px;">Suppr.</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="muted text-center">Aucune épreuve définie pour ce concours.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
